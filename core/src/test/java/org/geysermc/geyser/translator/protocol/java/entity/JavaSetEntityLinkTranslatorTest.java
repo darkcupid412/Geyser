@@ -31,6 +31,7 @@ import org.geysermc.geyser.entity.spawn.EntitySpawnContext;
 import org.geysermc.geyser.entity.type.Entity;
 import org.geysermc.geyser.entity.type.LeashKnotEntity;
 import org.geysermc.geyser.entity.type.living.animal.farm.PigEntity;
+import org.geysermc.geyser.impl.camera.GeyserCameraData;
 import org.geysermc.geyser.scoreboard.network.util.GeyserMockContext;
 import org.geysermc.geyser.session.cache.EntityCache;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.ClientboundSetEntityLinkPacket;
@@ -41,6 +42,8 @@ import java.util.function.Function;
 
 import static org.geysermc.geyser.scoreboard.network.util.GeyserMockContext.mockSession;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class JavaSetEntityLinkTranslatorTest {
     @Test
@@ -89,6 +92,7 @@ public class JavaSetEntityLinkTranslatorTest {
         mockSession(context -> {
             PigEntity pig = spawn(context, VanillaEntities.PIG, 2, PigEntity::new);
             context.translate(new JavaSetEntityLinkTranslator(), new ClientboundSetEntityLinkPacket(2, 3));
+            when(context.session().getCameraData()).thenReturn(mock(GeyserCameraData.class));
             context.mockOrSpy(EntityCache.class).removeEntity(pig);
 
             // A new mob with the same Java id must not pick up the old link
